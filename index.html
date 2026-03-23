@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cat Care Adventure 🐾</title>
+  <style>
+    :root{
+      --bg:#0b1020; --card:#111a33; --text:#e9eeff; --muted:#a9b6e6;
+      --good:#36d399; --warn:#fbbf24; --bad:#fb7185; --accent:#60a5fa;
+      --border:#26325f;
+    }
+    body{
+      margin:0; color:var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, #182554 0%, var(--bg) 60%, #070a14 100%);
+    }
+    .wrap{ max-width: 980px; margin: 0 auto; padding: 18px; }
+    .top{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
+    h1{ margin:0; font-size: 20px; letter-spacing:.2px; }
+    .small{ color:var(--muted); font-size: 12px; margin-top: 4px; }
+    .grid{ display:grid; grid-template-columns: 1.2fr .8fr; gap:14px; margin-top: 14px; }
+    @media (max-width: 860px){ .grid{ grid-template-columns: 1fr; } }
+    .card{
+      background: rgba(17,26,51,.92);
+      border:1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .catbox{
+      display:flex; gap:14px; align-items:stretch; flex-wrap:wrap;
+    }
+    .cat{
+      flex: 1 1 320px;
+      min-height: 240px;
+      border:1px dashed rgba(255,255,255,.12);
+      border-radius: 14px;
+      background: rgba(9,14,30,.35);
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+      user-select:none;
+    }
+    .catface{
+      font-size: 84px;
+      line-height: 1;
+      position:absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -55%);
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.35));
+      transition: transform .1s ease;
+      cursor: pointer;
+    }
+    .hint{
+      position:absolute;
+      bottom: 10px; left: 12px; right: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;
+    }
+    .spark{
+      position:absolute;
+      pointer-events:none;
+      font-size: 18px;
+      animation: floatUp 900ms ease forwards;
+      opacity:.95;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.35));
+    }
+    @keyframes floatUp{
+      from{ transform: translateY(0) scale(1); opacity: 1; }
+      to{ transform: translateY(-40px) scale(1.15); opacity: 0; }
+    }
+
+    .panel{ flex: 1 1 260px; display:flex; flex-direction:column; gap:10px; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    label{ font-size:12px; color:var(--muted); }
+    input[type="text"]{
+      flex:1;
+      background: rgba(9,14,30,.55);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      outline:none;
+    }
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--border);
+      background: rgba(9,14,30,.55);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      transition: border-color .15s ease, transform .05s ease, background .15s ease;
+    }
+    .btn:hover{ border-color: rgba(96,165,250,.8); background: rgba(9,14,30,.8); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.good{ border-color: rgba(54,211,153,.35); }
+    .btn.warn{ border-color: rgba(251,191,36,.35); }
+    .btn.bad{ border-color: rgba(251,113,133,.35); }
+
+    .stat{ display:flex; justify-content:space-between; gap:10px; align-items:center; }
+    .bar{ height: 10px; border-radius:999px; background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.06); overflow:hidden; flex:1; }
+    .fill{ height:100%; width:50%; background: var(--accent); }
+    .num{ min-width: 44px; text-align:right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+
+    .log{
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height:1.45;
+      white-space:pre-wrap;
+      min-height: 120px;
+    }
+    .badge{
+      display:inline-block;
+      border:1px solid var(--border);
+      padding:4px 8px;
+      border-radius: 999px;
+      background: rgba(9,14,30,.35);
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: 8px;
+    }
+    .right h3{ margin: 0 0 10px 0; font-size: 14px; }
+    .tip{ border-left:4px solid var(--accent); padding-left:10px; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>🐾 Cat Care Adventure <span class="badge" id="dayBadge">Day 1</span></h1>
+        <div class="small">Keep your cat happy: feed, play, groom, and let them nap. Click the cat to pet!</div>
+      </div>
+      <button class="btn" id="resetBtn">Reset Game</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="catbox">
+          <div class="cat" id="catArea">
+            <div class="catface" id="catFace" title="Click to pet!">🐱</div>
+            <div class="hint">
+              <span>Click the cat to pet 💛</span>
+              <span id="moodText">Mood: —</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="row">
+              <label for="name">Cat name</label>
+              <input id="name" type="text" placeholder="e.g., Mochi" maxlength="16"/>
+              <button class="btn" id="setNameBtn">Set</button>
+            </div>
+
+            <div class="stat">
+              <label>Hunger</label>
+              <div class="bar"><div class="fill" id="hungerFill"></div></div>
+              <div class="num" id="hungerNum"></div>
+            </div>
+            <div class="stat">
+              <label>Energy</label>
+              <div class="bar"><div class="fill" id="energyFill"></div></div>
+              <div class="num" id="energyNum"></div>
+            </div>
+            <div class="stat">
+              <label>Cleanliness</label>
+              <div class="bar"><div class="fill" id="cleanFill"></div></div>
+              <div class="num" id="cleanNum"></div>
+            </div>
+            <div class="stat">
+              <label>Happiness</label>
+              <div class="bar"><div class="fill" id="happyFill"></div></div>
+              <div class="num" id="happyNum"></div>
+            </div>
+
+            <div class="row">
+              <button class="btn good" id="feedBtn">🍣 Feed</button>
+              <button class="btn warn" id="playBtn">🧶 Play</button>
+              <button class="btn good" id="groomBtn">🪮 Groom</button>
+              <button class="btn" id="napBtn">😴 Nap</button>
+            </div>
+            <div class="row">
+              <button class="btn" id="treatBtn">🐟 Treat</button>
+              <button class="btn" id="toyBtn">🪶 Feather Toy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="log" id="log"></div>
+      </div>
+
+      <div class="card right">
+        <h3>How to Win</h3>
+        <div class="tip">Keep <b>Happiness</b> above 70 for 3 days. If it drops below 20, your cat runs off to join a mysterious street-cat band.</div>
+        <div style="height:10px"></div>
+        <h3>Cat Events</h3>
+        <div class="tip">Random events happen each “day.” Some boost happiness, some require care.</div>
+        <div style="height:10px"></div>
+        <h3>Secret</h3>
+        <div class="tip">If you pet your cat a lot when it’s sad, it may “purr-heal” faster 😺</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const clamp = (v, min=0, max=100) => Math.max(min, Math.min(max, v));
+
+    const catStates = [
+      { when: s => s.happy >= 80 && s.energy >= 40, face:"😺", mood:"Purring & playful" },
+      { when: s => s.happy >= 60, face:"🐱", mood:"Content" },
+      { when: s => s.happy >= 40, face:"😿", mood:"A bit sad" },
+      { when: s => s.happy >= 20, face:"🙀", mood:"Stressed" },
+      { when: s => true, face:"😾", mood:"Fed up (might run off!)" },
+    ];
+
+    const events = [
+      { name:"Sunbeam nap", text:(n)=>`${n} finds a warm sunbeam and melts into a loaf. ☀️`, effect:s=>({ energy:+8, happy:+6 }) },
+      { name:"Zoomies", text:(n)=>`${n} gets the zoomies and sprints through the house. 💨`, effect:s=>({ energy:-10, happy:+8, clean:-4 }) },
+      { name:"Hairball drama", text:(n)=>`${n} coughs up a hairball. It’s… a moment. 🤢`, effect:s=>({ happy:-6, clean:-8 }) },
+      { name:"New box!", text:(n)=>`${n} discovers a box and declares it a kingdom. 📦`, effect:s=>({ happy:+10, clean:-2 }) },
+      { name:"Thunder outside", text:(n)=>`Thunder rumbles. ${n} looks for safety. ⛈️`, effect:s=>({ happy:-8, energy:-2 }) },
+      { name:"Birdwatching", text:(n)=>`${n} chirps at birds by the window. 🐦`, effect:s=>({ happy:+7, energy:-3 }) },
+    ];
+
+    const s = {
+      day: 1,
+      name: "Mochi",
+      hunger: 55,
+      energy: 60,
+      clean: 65,
+      happy: 55,
+      wonDays: 0,
+      gameOver: false
+    };
+
+    const el = (id)=>document.getElementById(id);
+    const logEl = el("log");
+    const catFace = el("catFace");
+    const moodText = el("moodText");
+    const dayBadge = el("dayBadge");
+
+    function log(msg){
+      logEl.textContent = msg + "\n\n" + logEl.textContent;
+    }
+
+    function apply(delta){
+      for (const k of Object.keys(delta)){
+        s[k] = clamp(s[k] + delta[k]);
+      }
+      update();
+    }
+
+    function update(){
+      // Derive mood/face
+      const st = catStates.find(x => x.when(s));
+      catFace.textContent = st.face;
+      moodText.textContent = `Mood: ${st.mood}`;
+
+      // Bars
+      el("hungerFill").style.width = s.hunger + "%";
+      el("energyFill").style.width = s.energy + "%";
+      el("cleanFill").style.width  = s.clean + "%";
+      el("happyFill").style.width  = s.happy + "%";
+
+      el("hungerNum").textContent = `${s.hunger}`;
+      el("energyNum").textContent = `${s.energy}`;
+      el("cleanNum").textContent  = `${s.clean}`;
+      el("happyNum").textContent  = `${s.happy}`;
+
+      dayBadge.textContent = `Day ${s.day}`;
+
+      // Win/lose checks
+      if (!s.gameOver){
+        if (s.happy < 20){
+          s.gameOver = true;
+          log(`😾 ${s.name} bolts out the door to join a street-cat band. GAME OVER.`);
+        } else if (s.happy >= 70){
+          // count days sustained
+          s.wonDays += 1;
+          if (s.wonDays >= 3){
+            s.gameOver = true;
+            log(`🏆 WIN! ${s.name} is thriving (happy ≥ 70 for 3 days). You are a legendary cat guardian.`);
+          }
+        } else {
+          s.wonDays = 0;
+        }
+      }
+    }
+
+    function sparkle(x,y,emoji){
+      const sp = document.createElement("div");
+      sp.className = "spark";
+      sp.textContent = emoji;
+      sp.style.left = (x - 8) + "px";
+      sp.style.top  = (y - 10) + "px";
+      el("catArea").appendChild(sp);
+      setTimeout(()=>sp.remove(), 950);
+    }
+
+    function nextDay(){
+      if (s.gameOver) return;
+      s.day += 1;
+
+      // natural drift
+      s.hunger = clamp(s.hunger - 10);
+      s.energy = clamp(s.energy - 6);
+      s.clean  = clamp(s.clean - 5);
+
+      // happiness depends on needs
+      let moodDelta = 0;
+      if (s.hunger < 35) moodDelta -= 8;
+      if (s.energy < 25) moodDelta -= 6;
+      if (s.clean  < 30) moodDelta -= 6;
+      if (s.hunger > 60 && s.energy > 40 && s.clean > 40) moodDelta += 6;
+      s.happy = clamp(s.happy + moodDelta);
+
+      // random event
+      const ev = events[Math.floor(Math.random() * events.length)];
+      const d = ev.effect(s);
+      apply(d);
+      log(`📅 Day ${s.day}: ${ev.text(s.name)}`);
+
+      // small hint
+      if (s.hunger < 35) log(`Hint: ${s.name} looks hungry. Try 🍣 Feed or 🐟 Treat.`);
+      if (s.energy < 25) log(`Hint: ${s.name} is tired. Try 😴 Nap.`);
+      if (s.clean < 30) log(`Hint: ${s.name} needs grooming. Try 🪮 Groom.`);
+    }
+
+    // Actions
+    el("feedBtn").addEventListener("click", ()=>{
+      if (s.gameOver) return;
+      apply({ hunger:+22, happy:+6 });
+      log(`🍣 You fed ${s.name}. ${s.name} gives you a slow blink.`);
+      nextDay();
+    });
+
+    el("treatBtn").addEventListener("click", ()=>{
+      if (s.gameOver) return;
+      apply({ hunger:+10, happy:+8 });
+      log(`🐟 Treat time! ${s.name} is delighted.`);
+      nextDay();
+    });
+
+    el("playBtn").addEventListener("click", ()=>{
+      if (s.gameOver) return;
+      apply({ energy:-14, happy:+14, hunger:-4, clean:-3 });
+      log(`🧶 You played with ${s.name}. Zoomies achieved.`);
+      nextDay();
+    });
+
+    el("toyBtn").addEventListener("click", ()=>{
+      if (s.gameOver) return;
+      apply({ energy:-8, happy:+10, hunger:-2 });
+      log(`🪶 Feather toy battle! ${s.name} is victorious.`);
+      nextDay();
+    });
+
+    el("groomBtn").addEventListener("click", ()=>{
+      if (s.gameOver) return;
+      apply({ clean:+20, happy:+6, energy:-2 });
+      log(`🪮 Grooming complete. ${s.name} looks fancy.`);
+      nextDay();
+    });
+
+    el("napBtn").addEventListener("click", ()=>{
+      if (s.gameOver) return;
+      apply({ energy:+18, happy:+4, hunger:-2 });
+      log(`😴 ${s.name} naps. A tiny snore is heard.`);
+      nextDay();
+    });
+
+    // Petting
+    catFace.addEventListener("click", (e)=>{
+      if (s.gameOver) return;
+      const rect = el("catArea").getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      sparkle(x,y,"💛");
+
+      // pet effect depends on mood: more soothing when low
+      const soothe = s.happy < 40 ? 5 : 2;
+      apply({ happy:+soothe });
+      catFace.style.transform = "translate(-50%, -55%) scale(1.06)";
+      setTimeout(()=>catFace.style.transform="translate(-50%, -55%) scale(1)", 100);
+    });
+
+    // Name
+    el("setNameBtn").addEventListener("click", ()=>{
+      const v = el("name").value.trim();
+      if (!v) return;
+      s.name = v.slice(0,16);
+      log(`✨ Your cat is now named ${s.name}.`);
+      el("name").value = "";
+      update();
+    });
+
+    // Reset
+    el("resetBtn").addEventListener("click", ()=>{
+      s.day = 1; s.name="Mochi"; s.hunger=55; s.energy=60; s.clean=65; s.happy=55; s.wonDays=0; s.gameOver=false;
+      logEl.textContent = "";
+      log(`Welcome! Keep ${s.name} happy (≥70) for 3 days to win.`);
+      update();
+    });
+
+    // Start
+    log(`Welcome! Keep ${s.name} happy (≥70) for 3 days to win.`);
+    update();
+  </script>
+</body>
+</html>
